@@ -8,6 +8,14 @@ mkdir -p ~/.config/fastfetch
 ln -sf ~/Projets/dotfiles/fastfetch/config.jsonc ~/.config/fastfetch/config.jsonc
 ```
 
+### Starship (preset catppuccin-powerline)
+
+```sh
+ln -sf ~/Projets/dotfiles/starship/starship.toml ~/.config/starship.toml
+echo 'starship init fish | source' >> ~/.config/fish/config.fish
+echo 'eval "$(starship init zsh)"' >> ~/.zshrc
+```
+
 ### Claude Code (Lagoon)
 
 Thème de couleurs, barre de statut et mod « lagoon » (poisson à côté du spinner, accueil,
@@ -18,15 +26,13 @@ ln -sfn ~/Projets/dotfiles/claude-code/themes ~/.claude/themes
 ln -sf ~/Projets/dotfiles/claude-code/statusline-lagoon.sh ~/.claude/statusline-lagoon.sh
 ```
 
-Puis dans `~/.claude/settings.json` :
+Puis les réglages de `claude-code/settings.json` (thème, barre de statut, 161 verbes du
+spinner, mod) fusionnés dans `~/.claude/settings.json`, le chemin du mod en absolu :
 
-```json
-{
-  "theme": "custom:lagoon",
-  "statusLine": { "type": "command", "command": "~/.claude/statusline-lagoon.sh", "padding": 0, "refreshInterval": 1 },
-  "spinnerVerbs": { "mode": "replace", "verbs": ["Drifting", "Snorkeling", "Riding the swell", "…"] },
-  "env": { "CLAUDE_CODE_PLUGIN_DIRS": "~/Projets/dotfiles/claude-code/mods/lagoon" }
-}
+```sh
+jq -s '.[0] * .[1] | .env.CLAUDE_CODE_PLUGIN_DIRS |= sub("^~"; env.HOME)' \
+  ~/.claude/settings.json ~/Projets/dotfiles/claude-code/settings.json > /tmp/claude-settings.json &&
+  mv /tmp/claude-settings.json ~/.claude/settings.json
 ```
 
 La barre de statut demande `jq` et une police Nerd Font.
