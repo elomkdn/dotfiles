@@ -3,7 +3,7 @@
 # Empreinte digitale sur le Dell XPS (lecteur Goodix 27c6:533c, dans le bouton d'alimentation) :
 # pour l'écran de verrouillage de Plasma et pour sudo.
 #
-# 1. le pilote : libfprint-tod et le pilote de Dell pour les Goodix 53xc (AUR) ;
+# 1. le pilote : libfprint-tod et le pilote de Dell pour les Goodix 53xc, libfprint-goodix-53xc (AUR) ;
 # 2. fprintd ;
 # 3. l'enregistrement d'un doigt, puis une vérification : sans empreinte reconnue, le script
 #    s'arrête là, sans toucher à sudo ;
@@ -26,7 +26,7 @@ echo "== 1/4  Pilote du lecteur"
 # la clé de l'auteur de libfprint-tod, qui signe ses sources
 gpg --list-keys D4C501DA48EB797A081750939449C2F50996635F >/dev/null 2>&1 ||
   gpg --recv-keys D4C501DA48EB797A081750939449C2F50996635F
-paru -S --needed --nocheck libfprint-tod libfprint-2-tod1-xps9300-bin
+paru -S --needed --nocheck libfprint-tod libfprint-goodix-53xc
 
 echo "== 2/4  fprintd"
 paru -S --needed fprintd

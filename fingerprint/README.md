@@ -22,21 +22,19 @@ doigt → capteur → pilote Dell → libfprint-tod → fprintd → écran de ve
 
 | Paquet | Rôle |
 |---|---|
-| `libfprint-2-tod1-xps9300-bin` (AUR) | le pilote de Dell pour le capteur |
+| `libfprint-goodix-53xc` (AUR) | le pilote de Dell pour le capteur, `libfprint-tod-goodix-53xc-0.0.6.so`, et sa règle udev |
 | `libfprint-tod` (AUR) | la bibliothèque des lecteurs d'empreintes, en variante qui charge les pilotes « TOD » comme celui de Dell ; elle remplace `libfprint` |
 | `fprintd` | le service qui enregistre et vérifie les empreintes ; verrouillage et sudo passent par lui |
 
 Les deux premiers viennent de l'AUR : `paru -Syu` les met à jour, pas `pacman -Syu`.
+`fprintd-list` affiche le pilote : « Goodix Fingerprint Sensor 53xc ».
 
-### « xps9300 » sur un XPS 15 9500 ?
+### Les autres paquets Goodix de l'AUR
 
-Le nom vient de l'ordinateur de la personne qui a fait le paquet ; ce qui compte, c'est le
-capteur, le même sur le XPS 13 9300 et le XPS 15 9500. Le paquet installe
-`libfprint-tod-goodix-53xc-0.0.6.so`, le pilote « 53xc » de Dell, et `fprintd-list` affiche
-« Goodix Fingerprint Sensor 53xc ».
-
-- `libfprint-goodix-53xc` (AUR) installe exactement le même fichier, pris dans le `.deb` de
-  Dell plutôt que dans son dépôt git : l'un ou l'autre, pas les deux.
+- `libfprint-2-tod1-xps9300-bin` : le même pilote de Dell, pris dans son dépôt git plutôt que
+  dans son `.deb`. Même compilation (même BuildID), même code machine ; seule une section de
+  commentaire du compilateur diffère. Le « 9300 » vient de l'ordinateur de qui a fait le
+  paquet : le XPS 13 9300 a le même capteur. L'un ou l'autre, pas les deux (mêmes fichiers).
 - `libfprint-2-tod1-goodix`, malgré son nom, est pour un autre capteur (`550a`, Lenovo) : il ne
   marche pas ici.
 
@@ -52,8 +50,22 @@ capteur, le même sur le XPS 13 9300 et le XPS 15 9500. Le paquet installe
   sudo sed -i '0,/^auth/s//-auth\t\tsufficient\tpam_fprintd.so max-tries=2 timeout=10\n&/' /etc/pam.d/sudo
   ```
 
-  Garder un terminal ouvert et tester dans un autre : `sudo -k; sudo true`.
+  Garder un terminal ouvert et tester dans un autre : `sudo -k; sudo true`. Le `-` devant
+  `auth` fait ignorer la ligne si fprintd est un jour désinstallé : sudo ne casse pas.
 - **Connexion au démarrage** : non, exprès. Le mot de passe y ouvre aussi le portefeuille KWallet.
+
+### Pourquoi pas `chwd -a` ?
+
+CachyOS a un profil `fprint` dans chwd, qui installe fprintd et ajoute l'empreinte à sudo. Il
+ne se déclenche pas ici :
+
+- chwd reconnaît un lecteur d'après une liste de modèles, `/var/lib/chwd/ids/fprint.ids` :
+  ceux que la `libfprint` standard prend en charge. Le `533c` n'y est pas, puisqu'il lui faut
+  le pilote de Dell. `chwd --list` ne montre donc pas de lecteur d'empreintes sur ce PC ;
+- même forcé, le profil n'installerait que `fprintd`, des dépôts : chwd ne sait rien de
+  l'AUR, donc ni `libfprint-tod` ni le pilote de Dell.
+
+D'où la ligne à la main ci-dessus.
 
 ## Gérer ses doigts
 
@@ -72,13 +84,15 @@ l'authentification par empreinte*. Ou :
 1. `fprintd-verify`. S'il répond « No devices available », le pilote a sauté.
 2. Cause la plus probable : une mise à jour qui remplace `libfprint-tod` par la `libfprint`
    standard. Si paru ou pacman propose ce remplacement : refuser.
-3. Réparer : `paru -S libfprint-tod libfprint-2-tod1-xps9300-bin`.
+3. Réparer : `paru -S libfprint-tod libfprint-goodix-53xc`.
 
 Le mot de passe marche toujours, au verrouillage comme pour sudo : on ne reste pas bloqué.
 
 ## Tout enlever
 
+D'abord sudo, ensuite les paquets :
+
 ```sh
 sudo cp /etc/pam.d/sudo.bak /etc/pam.d/sudo      # si l'empreinte a été ajoutée à sudo
-sudo pacman -Rns fprintd libfprint-2-tod1-xps9300-bin libfprint-tod
+sudo pacman -Rns fprintd libfprint-goodix-53xc libfprint-tod
 ```
