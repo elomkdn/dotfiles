@@ -7,13 +7,14 @@
 # 2. fprintd ;
 # 3. l'enregistrement d'un doigt, puis une vérification : sans empreinte reconnue, le script
 #    s'arrête là, sans toucher à sudo ;
-# 4. sudo : l'empreinte d'abord (2 essais, 10 s), le mot de passe ensuite.
+# 4. sudo : l'empreinte d'abord (2 essais, 10 s), le mot de passe ensuite. La ligne est celle du
+#    profil fprint de chwd (CachyOS), avec son repère « # chwd-fprintd » : chwd la reconnaît.
 #
 # L'écran de verrouillage n'a rien à faire : Plasma a déjà son service PAM kde-fingerprint, qui
 # s'active tout seul dès que fprintd a une empreinte enregistrée.
 #
 # À lancer dans un terminal (paru et sudo posent des questions) : ./setup-fingerprint.sh
-# Pour revenir en arrière sur sudo : sudo cp /etc/pam.d/sudo.bak /etc/pam.d/sudo
+# Pour revenir en arrière sur sudo : sudo sed -i '/# chwd-fprintd/d' /etc/pam.d/sudo
 
 set -euo pipefail
 
@@ -49,8 +50,7 @@ echo "== 4/4  sudo"
 if grep -q pam_fprintd /etc/pam.d/sudo; then
   echo "sudo accepte déjà l'empreinte."
 else
-  sudo cp /etc/pam.d/sudo /etc/pam.d/sudo.bak
-  sudo sed -i '0,/^auth/s//-auth\t\tsufficient\tpam_fprintd.so max-tries=2 timeout=10\n&/' /etc/pam.d/sudo
+  sudo sed -i '0,/^auth/{s//auth sufficient pam_fprintd.so max-tries=2 timeout=10 # chwd-fprintd\n&/}' /etc/pam.d/sudo
 fi
 cat /etc/pam.d/sudo
 

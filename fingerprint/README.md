@@ -46,12 +46,13 @@ Les deux premiers viennent de l'AUR : `paru -Syu` les met à jour, pas `pacman -
   vérifier que c'est toi). L'empreinte d'abord, 2 essais en 10 s, puis le mot de passe :
 
   ```sh
-  sudo cp /etc/pam.d/sudo /etc/pam.d/sudo.bak
-  sudo sed -i '0,/^auth/s//-auth\t\tsufficient\tpam_fprintd.so max-tries=2 timeout=10\n&/' /etc/pam.d/sudo
+  sudo sed -i '0,/^auth/{s//auth sufficient pam_fprintd.so max-tries=2 timeout=10 # chwd-fprintd\n&/}' /etc/pam.d/sudo
   ```
 
-  Garder un terminal ouvert et tester dans un autre : `sudo -k; sudo true`. Le `-` devant
-  `auth` fait ignorer la ligne si fprintd est un jour désinstallé : sudo ne casse pas.
+  C'est la ligne de CachyOS (le profil `fprint` de chwd), avec son repère `# chwd-fprintd`,
+  et un délai plus court que celui par défaut (3 essais). Garder un terminal ouvert et tester
+  dans un autre : `sudo -k; sudo true`. Avec `sufficient`, une empreinte qui échoue (ou un
+  fprintd absent) laisse sudo passer au mot de passe.
 - **Connexion au démarrage** : non, exprès. Le mot de passe y ouvre aussi le portefeuille KWallet.
 
 ### Pourquoi pas `chwd -a` ?
@@ -65,7 +66,8 @@ ne se déclenche pas ici :
 - même forcé, le profil n'installerait que `fprintd`, des dépôts : chwd ne sait rien de
   l'AUR, donc ni `libfprint-tod` ni le pilote de Dell.
 
-D'où la ligne à la main ci-dessus.
+D'où la ligne à la main ci-dessus, au format de chwd et avec son repère : chwd la reconnaît
+comme la sienne, ne l'ajouterait pas une deuxième fois, et l'enlèverait s'il retirait son profil.
 
 ## Gérer ses doigts
 
@@ -93,6 +95,6 @@ Le mot de passe marche toujours, au verrouillage comme pour sudo : on ne reste p
 D'abord sudo, ensuite les paquets :
 
 ```sh
-sudo cp /etc/pam.d/sudo.bak /etc/pam.d/sudo      # si l'empreinte a été ajoutée à sudo
+sudo sed -i '/# chwd-fprintd/d' /etc/pam.d/sudo
 sudo pacman -Rns fprintd libfprint-goodix-53xc libfprint-tod
 ```
