@@ -16,6 +16,15 @@ echo 'starship init fish | source' >> ~/.config/fish/config.fish
 echo 'eval "$(starship init zsh)"' >> ~/.zshrc
 ```
 
+### Empreinte digitale (XPS 15 9500)
+
+Pilote du lecteur Goodix, fprintd, écran de verrouillage et sudo :
+[fingerprint/README.md](fingerprint/README.md), et un script qui fait tout :
+
+```sh
+~/Projets/dotfiles/fingerprint/setup-fingerprint.sh
+```
+
 ### Claude Code (Lagoon)
 
 Thème de couleurs, barre de statut et mod « lagoon » (poisson à côté du spinner, accueil,
